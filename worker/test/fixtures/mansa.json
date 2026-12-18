@@ -1,0 +1,35 @@
+{
+ "success": true,
+ "data": {
+  "currency": "NGN",
+  "consensus": {
+   "id": 33373,
+   "currency": "NGN",
+   "country_codes": [
+    "NG"
+   ],
+   "parallel_buy": 1499.2209473838225,
+   "parallel_sell": 1509.8252524844763,
+   "parallel_mid": 1504.5230999341493,
+   "official_rate": 1396.4884,
+   "official_source": "cbn",
+   "premium_pct": 7.736168802701786,
+   "offers_used": 15,
+   "depth_usd": 63445.2454,
+   "offers_rejected": 186,
+   "venue_count": 2,
+   "confidence": "ok",
+   "price_min": null,
+   "price_max": null,
+   "as_of": "2026-12-18T18:07:01.569+00:00",
+   "crossed": false,
+   "sample_size": 15,
+   "official_source_name": "Central Bank of Nigeria",
+   "official_source_kind": "central_bank"
+  }
+ },
+ "meta": {
+  "updated_at": "2026-12-18T18:07:01.569+00:00",
+  "source": "mansa_api"
+ }
+}

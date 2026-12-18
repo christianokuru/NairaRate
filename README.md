@@ -1,0 +1,64 @@
+# NairaRate
+
+NGN ⇄ any currency using **official CBN rates** and **parallel (black) market rates**.
+
+```
+packages/shared   types, zod schemas, conversion math (used by app + worker)
+worker/           Cloudflare Worker (Hono): hourly cron → KV → GET /rates
+app/              Expo app (coming next)
+```
+
+## Requirements
+Node ≥ 22, a Cloudflare account, a free [Mansa API](https://mansaapi.com/docs#get-api-key) key.
+
+```bash
+npm install
+npm test          # shared + worker unit tests
+npm run typecheck
+```
+
+## Worker
+
+### Data flow (every hour at :05)
+1. Fetch in parallel (8s timeout, 2 retries with backoff):
+   - CBN official via Frankfurter (13 currencies, **EUR base**, converted to NGN per unit)
+   - Mansa parallel USD/NGN buy/sell (rejected if `confidence ≠ ok` or the book is crossed)
+   - fawazahmed0 mid-market USD cross rates (jsDelivr → Cloudflare Pages fallback, fiat only)
+2. zod validation → merge (`services/ratesBuilder.ts`, a pure function).
+3. Black market rates for other currencies are estimates: `ngnPerX = parallelNgnPerUsd ÷ X per USD` → `estimate: true`.
+4. Currencies CBN doesn't publish → `official: null`.
+5. **Sanity gate:** a move of more than 15% is quarantined and the old value is kept (`stale: true`, warning logged). If **3 consecutive runs** confirm the move (within 5% of each other), it's accepted, so a real devaluation can't freeze the app.
+6. A failed source keeps its last good values; its status gets `stale: true`.
+7. One JSON blob is written to KV `rates:v1` (ETag in KV metadata).
+
+### API
+| Route | Notes |
+|---|---|
+| `GET /rates` | KV blob · `Cache-Control: public, max-age=300` · `ETag`, returns 304 on `If-None-Match` |
+| `GET /health` | `ok` / `degraded` (a source failed or data is older than 90 min) / `down` (503, no data or older than 3h) |
+
+Security: 60 req/min per IP (Workers Rate Limiting binding), CORS allowlist (GET/HEAD only), strict security headers, a 1 MB cap on upstream responses, and JSON logs with error codes only (no secrets or upstream bodies).
+
+### Deploy
+```bash
+cd worker
+npx wrangler login
+npx wrangler kv namespace create RATES_KV     # paste the id into wrangler.jsonc
+npx wrangler secret put MANSA_API_KEY         # never commit it, never ship it in the app
+npx wrangler deploy
+```
+Then edit `ALLOWED_ORIGINS` in `wrangler.jsonc` (comma-separated web origins; native apps send no Origin).
+
+First data: wait for the cron, or trigger it locally:
+```bash
+cp .dev.vars.example .dev.vars   # add your key
+npm run dev                      # then: curl "http://localhost:8787/cdn-cgi/handler/scheduled"
+```
+
+Live check against the real APIs: `MANSA_API_KEY=... npm run test:live`.
+
+**Free-tier budget:** Mansa 24 of 100 calls/day · KV ≤ 48 writes/day (limit 1,000) · reads are cut down by the 5-min client cache, ETag 304s and KV `cacheTtl`.
+**Scaling:** put the Worker on a custom domain and add a Cache Rule for `/rates` to serve it from the CDN.
+
+## App
+_Coming next: Expo Router, MMKV offline cache, EAS Android build._
