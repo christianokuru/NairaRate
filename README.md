@@ -75,4 +75,34 @@ Live check against the real APIs: `MANSA_API_KEY=... npm run test:live`.
 - WCAG AA contrast for every text pair is enforced by a test: `npm test -w @nairarate/app`.
 - When design.md arrives, only `primitives.ts` and `semantic.ts` change.
 
-_UI, offline cache and EAS Android build: coming next._
+### Structure
+```
+src/app/          routes only: index (converter), picker (modal), _layout
+src/components/   presentational: AmountField, ResultCard, SwapButton, SegmentedControl, Badge…
+src/hooks/        useRates, useConverter, useFavourites, useCurrencyList, useNow
+src/services/     ratesApi (fetch + zod + ETag), ratesStore (offline-first), preferences, MMKV storage
+src/utils/        pure + unit-tested: conversion view model, formatting, input sanitizing, search
+```
+- **Offline first:** the last good rates are read from MMKV on the first render. The app revalidates in the background on launch, when it returns to the foreground, and on pull-to-refresh. Requests send `If-None-Match`, so unchanged data costs a 304 with no body.
+- **Black market side:** converting FX → NGN uses the dealer **buy** rate; NGN → FX uses the dealer **sell** rate. Both are shown.
+- No CBN rate → the app says so plainly and links to the black market rate (nothing is faked).
+
+### Run locally
+```bash
+cp app/.env.example app/.env      # set EXPO_PUBLIC_API_URL (public, never a secret)
+cd app && npx expo start          # press a = Android (needs a dev build: MMKV is a native module)
+```
+
+### Android build (EAS)
+```bash
+npm i -g eas-cli && eas login
+cd app && eas init                # links the project, writes the projectId
+# set EXPO_PUBLIC_API_URL in eas.json (preview/production) to your Worker URL
+eas build -p android --profile development   # dev client APK
+eas build -p android --profile preview       # installable APK for testers
+eas build -p android --profile production    # AAB for Play Store
+eas submit -p android --profile production
+```
+
+## Phase 2 (planned)
+Android home-screen widget (`react-native-android-widget`, reads the MMKV snapshot) · rate alerts (D1 + Expo Push from the Worker cron) · AdMob (`react-native-google-mobile-ads`) · premium tier (RevenueCat).

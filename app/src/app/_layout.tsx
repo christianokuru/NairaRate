@@ -7,7 +7,20 @@ function ThemedStack() {
   return (
     <>
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }} />
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
+        <Stack.Screen name="index" />
+        <Stack.Screen
+          name="picker"
+          options={{
+            presentation: 'modal',
+            headerShown: true,
+            title: 'Choose currency',
+            headerStyle: { backgroundColor: colors.surface },
+            headerTintColor: colors.text,
+            contentStyle: { backgroundColor: colors.surface },
+          }}
+        />
+      </Stack>
     </>
   );
 }
