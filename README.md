@@ -60,5 +60,19 @@ Live check against the real APIs: `MANSA_API_KEY=... npm run test:live`.
 **Free-tier budget:** Mansa 24 of 100 calls/day · KV ≤ 48 writes/day (limit 1,000) · reads are cut down by the 5-min client cache, ETag 304s and KV `cacheTtl`.
 **Scaling:** put the Worker on a custom domain and add a Cache Rule for `/rates` to serve it from the CDN.
 
-## App
-_Coming next: Expo Router, MMKV offline cache, EAS Android build._
+## App (Expo SDK 58)
+
+### Design tokens (`app/src/theme`)
+| Layer | File | Purpose |
+|---|---|---|
+| Primitives | `tokens/primitives.ts` | Raw palette (neutral, naira green, amber, blue, red). UI never reads it directly. |
+| Semantic | `tokens/semantic.ts` | Role-based colors for light and dark (`surface`, `textMuted`, `warningBg`…). |
+| Scale | `tokens/scale.ts` | 4-pt spacing, radii, type scale, motion, 48dp touch target. |
+| Theme | `theme.ts` | Text styles (`amount` uses tabular numbers) and elevation. |
+
+- `ThemeProvider` follows the system scheme, with an override (`system | light | dark`) saved in MMKV.
+- `makeStyles((t) => ({...}))` gives theme-aware, memoized styles.
+- WCAG AA contrast for every text pair is enforced by a test: `npm test -w @nairarate/app`.
+- When design.md arrives, only `primitives.ts` and `semantic.ts` change.
+
+_UI, offline cache and EAS Android build: coming next._

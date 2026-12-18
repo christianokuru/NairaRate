@@ -1,0 +1,26 @@
+{
+  "expo": {
+    "name": "NairaRate",
+    "slug": "nairarate",
+    "scheme": "nairarate",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "backgroundColor": "#F7F8FA",
+    "ios": { "supportsTablet": true, "bundleIdentifier": "app.nairarate" },
+    "android": {
+      "package": "app.nairarate",
+      "adaptiveIcon": {
+        "backgroundColor": "#00753F",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": { "favicon": "./assets/favicon.png" },
+    "plugins": ["expo-router", "expo-system-ui"],
+    "experiments": { "typedRoutes": true }
+  }
+}
